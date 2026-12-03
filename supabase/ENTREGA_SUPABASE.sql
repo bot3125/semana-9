@@ -418,7 +418,7 @@ create index if not exists idx_odontogram_teeth_odontogram on public.odontogram_
 create index if not exists idx_payments_patient on public.payments (patient_id, created_at desc);
 create index if not exists idx_inventory_movements_item on public.inventory_movements (item_id, created_at desc);
 create index if not exists idx_audit_org_created on public.audit_logs (organization_id, created_at desc);
-create unique index if not exists uq_queue_ticket_day on public.queue_tickets (branch_id, ticket_number, (arrival_at::date));
+create unique index if not exists uq_queue_ticket_day on public.queue_tickets (branch_id, ticket_number, ((arrival_at at time zone 'UTC')::date));
 
 create or replace function public.touch_updated_at()
 returns trigger language plpgsql as $$
@@ -1419,7 +1419,7 @@ select
   p.id,
   'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaa0001'::uuid,
   'active',
-  now() - make_interval(days => p.rn)
+  now() - make_interval(days => p.rn::int)
 from patient8 p
 on conflict (id) do nothing;
 
@@ -1583,7 +1583,7 @@ select
   ('eeeeeeee-ffff-0000-1111-22222222' || lpad(p.rn::text, 4, '0'))::uuid,
   'cccccccc-cccc-cccc-cccc-cccccccc0001'::uuid,
   p.id,
-  now() - make_interval(days => p.rn * 3)
+  now() - make_interval(days => (p.rn * 3)::int)
 from patient12 p
 where not exists (
   select 1 from public.medical_records r
@@ -1673,7 +1673,7 @@ select
   p.id,
   'permanent',
   a.profile_id,
-  now() - make_interval(days => p.rn)
+  now() - make_interval(days => p.rn::int)
 from patient8 p
 join authors a on a.rn = ((p.rn - 1) % 5) + 1
 where not exists (
@@ -1686,19 +1686,19 @@ with vals as (
 )
 insert into public.odontogram_teeth (id, odontogram_id, tooth_code, status, notes, updated_at)
 select
-  ('dddddddd-eeee-ffff-0000-22222222' || lpad(((g.i - 1) * 3 + g.j)::text, 4, '0'))::uuid,
+  ('dddddddd-eeee-ffff-0000-22222222' || lpad(((g.i - 1) * 3 + g2.j)::text, 4, '0'))::uuid,
   ('dddddddd-eeee-ffff-0000-11111111' || lpad(g.i::text, 4, '0'))::uuid,
-  v.teeth[g.j],
+  v.teeth[g2.j],
   case
-    when g.j = 1 and g.i % 2 = 0 then 'caries'
-    when g.j = 2 then 'restoration'
-    when g.j = 3 and g.i % 3 = 0 then 'endodontics'
+    when g2.j = 1 and g.i % 2 = 0 then 'caries'
+    when g2.j = 2 then 'restoration'
+    when g2.j = 3 and g.i % 3 = 0 then 'endodontics'
     else 'healthy'
   end,
-  case when g.j = 2 then 'Resina antigua' else '' end,
+  case when g2.j = 2 then 'Resina antigua' else '' end,
   now() - make_interval(days => g.i)
 from generate_series(1, 8) g(i)
-cross join generate_series(1, 3) g(j)
+cross join generate_series(1, 3) g2(j)
 cross join vals v
 on conflict (odontogram_id, tooth_code) do update
 set status = excluded.status, notes = excluded.notes, updated_at = excluded.updated_at;

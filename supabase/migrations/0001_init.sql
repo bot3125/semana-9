@@ -129,7 +129,7 @@ create table queue_tickets (
   created_by uuid references profiles(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique(branch_id, ticket_number, ((arrival_at::date)))
+  unique(branch_id, ticket_number, ((arrival_at at time zone 'UTC')::date))
 );
 
 create table queue_events (
