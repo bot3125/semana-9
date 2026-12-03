@@ -1,5 +1,25 @@
 # Supabase - Entrega
 
+## Estado de ejecución
+
+Script ejecutado y verificado en el proyecto Supabase vinculado el **2026-12-03**:
+
+| Elemento | Resultado |
+|---|---|
+| Organizaciones | 1 |
+| Perfiles / usuarios Auth | 13 |
+| Pacientes | 50 |
+| Odontólogos | 5 |
+| Citas | 30 |
+| Tratamientos | 10 |
+| Ítems de inventario | 8 |
+| Políticas RLS | 105 |
+| Bucket `clinical-files` | 1 |
+| RPC `call_next_queue_ticket` | 1 |
+| Tablas en Realtime | 6 |
+
+Login demo verificado contra Supabase Auth: `admin@sonrisas.local / demo1234` → OK.
+
 ## Script único para SQL Editor
 
 Ejecuta en **Supabase → SQL Editor** el archivo:

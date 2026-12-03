@@ -2,11 +2,11 @@
 
 Aplicación web de gestión odontológica construida con **React + TypeScript + Vite + Tailwind + Zustand**, con arquitectura preparada para **Supabase (PostgreSQL, Auth, Realtime, Storage, RLS, Edge Functions)**.
 
-> Estado: **MVP funcional local con datos de demostración**, más migraciones SQL, RLS base y RPC atómica para cola. La integración Supabase en vivo requiere configurar credenciales y ejecutar migraciones.
+> Estado: **MVP funcional desplegado en Vercel**, con autenticación real contra Supabase, datos demo, esquema SQL, RLS, Storage, Realtime y RPC atómica de cola ya ejecutados y verificados. El CRUD operativo del frontend todavía usa el store demo local.
 
 ## Funcionalidades implementadas
 
-- **Autenticación demo** con roles y rutas protegidas (modo local sin Supabase; listo para `signInWithPassword`).
+- **Autenticación demo** con roles y rutas protegidas; usa Supabase Auth cuando hay credenciales y cae a modo local si no.
 - **Dashboard** con indicadores de pacientes, citas, cola, atenciones e ingresos.
 - **Pacientes**: alta/edición/eliminación, búsqueda, validación de documento duplicado, edad calculada.
 - **Odontólogos/Personal**: registro y listado de odontólogos con especialidad, colegiatura, consultorio y horario.
@@ -58,6 +58,8 @@ Ver `.env.example`. La app acepta `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPA
 
 ## Despliegue en Vercel
 
+Producción actual: **https://odontosys-nine.vercel.app**
+
 El proyecto incluye `vercel.json` con preset de Vite y fallback SPA.
 
 ```bash
@@ -76,7 +78,7 @@ Si no hay login, se puede crear un despliegue temporal con `--temporary`.
    - Es un script único, idempotente y re-ejecutable.
    - Crea esquema, enums, índices, RLS, políticas, Storage, Realtime, RPC atómica de cola y datos demo.
    - Crea usuarios Auth de demostración con contraseña `demo1234`.
-   - **No ejecutar en producción.**
+   - **No ejecutar el bloque de datos demo en una base de producción real.**
 4. Verificar al final del script el mensaje: `OdontoSys setup completed`.
 5. Iniciar frontend con `npm run dev` y usar las credenciales demo.
 6. Para producción: eliminar el bloque de datos demo, rotar contraseñas y revisar policies/auditoría.
@@ -100,14 +102,17 @@ npm run test:e2e   # requiere playwright instalado/configurado
 
 ## Pruebas realizadas
 
-- `npm run lint`: OK (después de correcciones).
+- `npm run lint`: OK.
 - `npm run test`: OK, 2 archivos / 5 pruebas.
-- `npm run build`: OK (warning de chunk grande).
+- `npm run build`: OK (warning de chunk grande, no bloqueante).
+- Login real en producción con Playwright: OK, sin errores de consola.
+- Autenticación de producción contra Supabase: OK (`/auth/v1/token` → 200).
+- Supabase remoto: 105 políticas RLS, bucket `clinical-files`, RPC de cola y 6 tablas en Realtime verificadas.
 
 ## Limitaciones / pendientes
 
-- Integración Supabase en vivo no ejecutada por falta de credenciales en este entorno.
-- Realtime/Storage/Edge Functions definidos a nivel arquitectura/SQL parcial, falta conexión real.
-- Exportación reportes Excel/CSV/PDF pendiente.
-- E2E Playwright no ejecutado en este entorno por tiempo/configuración de navegador.
-- Para producción: completar RLS por todas las tablas, auditoría clínica, cifrado/retención, backups, y pruebas de concurrencia reales sobre Postgres.
+- Supabase Auth está conectado y verificado; el CRUD de pacientes, citas, cola, etc. todavía usa el store demo local.
+- Realtime/Storage/Edge Functions están configurados en SQL, pero falta conectarlos a la UI.
+- Exportación de reportes Excel/CSV/PDF pendiente.
+- El login E2E se validó con Playwright contra producción, pero aún no existe una suite E2E versionada en el repositorio.
+- Para producción real: completar RLS por todas las tablas, auditoría clínica, cifrado/retención, backups y pruebas de concurrencia sobre Postgres.

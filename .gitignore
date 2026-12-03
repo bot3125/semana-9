@@ -31,3 +31,6 @@ dist-ssr
 # Supabase CLI (estado local, no commitear)
 supabase/.temp/
 .supabase/
+
+# Vercel CLI (estado local, no commitear)
+.vercel/

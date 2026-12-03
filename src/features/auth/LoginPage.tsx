@@ -55,7 +55,9 @@ export function LoginPage() {
             <Button className="w-full" disabled={loading}>{loading ? 'Ingresando...' : 'Iniciar sesión'}</Button>
           </form>
           <div className="mt-4 rounded-md bg-muted p-3 text-xs text-muted-foreground">
-            <div className="font-medium text-foreground">Demo local (sin Supabase configurado)</div>
+            <div className="font-medium text-foreground">
+              {supabaseConfigured ? 'Supabase Auth conectado · credenciales demo' : 'Demo local (sin Supabase configurado)'}
+            </div>
             <div>admin@sonrisas.local / demo1234</div>
             <div>recepcion1@sonrisas.local / demo1234</div>
             <div>dent1@sonrisas.local / demo1234</div>
